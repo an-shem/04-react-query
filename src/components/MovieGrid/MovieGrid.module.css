@@ -25,12 +25,8 @@
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
 }
 
-.image {
-  width: 100%;
+.poster {
   height: 300px;
-  object-fit: cover;
-  object-position: center;
-  display: block;
 }
 
 .title {

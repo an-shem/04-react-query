@@ -10,3 +10,10 @@
   background-color: #e8f4fd;
   border-color: #b6d4fe;
 }
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}

@@ -1,5 +1,5 @@
 import toast, { Toaster } from 'react-hot-toast';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { fetchMovies } from '../../services/movieService';
 import type { Movie } from '../../types/movie';
 import SearchBar from '../SearchBar/SearchBar';
@@ -9,12 +9,13 @@ import Loader from '../Loader/Loader';
 import css from './App.module.css';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 import MovieModal from '../MovieModal/MovieModal';
+import Pagination from '../Pagination/Pagination';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 function App() {
-  const [movies, setMovies] = useState<Movie[]>([]);
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isError, setIsError] = useState<boolean>(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [guery, setGuery] = useState('');
 
   const openModal = (selectedMovie: Movie) => {
     setSelectedMovie(selectedMovie);
@@ -23,36 +24,42 @@ function App() {
     setSelectedMovie(null);
   };
 
-  const handleSearch = async (query: string) => {
-    try {
-      setMovies([]);
-      setIsError(false);
-      setIsLoading(true);
-      const response = await fetchMovies(query);
-      const fetchedMovies = response.results;
+  const { data, isLoading, isError, error, isSuccess } = useQuery({
+    queryKey: ['movies', guery, currentPage],
+    queryFn: () => fetchMovies(guery, currentPage),
+    enabled: guery !== '',
+    placeholderData: keepPreviousData,
+  });
 
-      if (fetchedMovies.length === 0) {
-        toast('No movies found for your request.', {
-          style: { background: '#ff3a3a6e', color: '#0b586b' },
-        });
-        return;
-      }
-
-      setMovies(fetchedMovies);
-    } catch {
-      setIsError(true);
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (isSuccess && data.results.length === 0) {
+      toast('No movies found for your request.', {
+        style: { background: '#ff3a3a6e', color: '#0b586b' },
+      });
     }
+  }, [isSuccess, data]);
+
+  const totalPages = data?.total_pages ?? 0;
+
+  const handleSearch = async (newQuery: string) => {
+    setGuery(newQuery);
+    setCurrentPage(1);
   };
 
   return (
     <div className={css.app}>
       <SearchBar onSubmit={handleSearch} />
-      <MovieGrid onSelect={openModal} movies={movies} />
+      {data && totalPages > 1 && (
+        <Pagination
+          totalPages={totalPages}
+          currentPage={currentPage}
+          onPageChange={setCurrentPage}
+        />
+      )}
+      {data && <MovieGrid onSelect={openModal} movies={data.results} />}
       <Toaster />
-      {isLoading && <Loader />}
-      {isError && <ErrorMessage />}
+      {isLoading && <Loader message="Loading movies, please wait..." />}
+      {isError && <ErrorMessage message={error.message} />}
       {selectedMovie && (
         <MovieModal movie={selectedMovie} onClose={closeModal} />
       )}

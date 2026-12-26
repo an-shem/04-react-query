@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom';
 import css from './MovieModal.module.css';
 import type { Movie } from '../../types/movie';
 import { useEffect } from 'react';
+import MovieImage from '../MovieImage/MovieImage';
 
 interface MovieModalProps {
   movie: Movie;
@@ -48,10 +49,16 @@ function MovieModal({ movie, onClose }: MovieModalProps) {
         >
           &times;
         </button>
-        <img
-          src={`https://image.tmdb.org/t/p/original/${movie.backdrop_path}`}
+        <MovieImage
+          key={movie.backdrop_path}
+          src={
+            movie.backdrop_path
+              ? `https://image.tmdb.org/t/p/w1280${movie.backdrop_path}`
+              : null
+          }
           alt={movie.title}
-          className={css.image}
+          className={css.imageWrapper}
+          loaderSize={50}
         />
         <div className={css.content}>
           <h2>{movie.title}</h2>
