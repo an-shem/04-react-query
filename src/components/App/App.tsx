@@ -24,7 +24,7 @@ function App() {
     setSelectedMovie(null);
   };
 
-  const { data, isLoading, isError, error, isSuccess } = useQuery({
+  const { data, isFetching, isError, error, isSuccess } = useQuery({
     queryKey: ['movies', guery, currentPage],
     queryFn: () => fetchMovies(guery, currentPage),
     enabled: guery !== '',
@@ -58,7 +58,9 @@ function App() {
       )}
       {data && <MovieGrid onSelect={openModal} movies={data.results} />}
       <Toaster />
-      {isLoading && <Loader message="Loading movies, please wait..." />}
+      {isFetching && !data?.results.length && (
+        <Loader message="Loading movies, please wait..." />
+      )}
       {isError && <ErrorMessage message={error.message} />}
       {selectedMovie && (
         <MovieModal movie={selectedMovie} onClose={closeModal} />
